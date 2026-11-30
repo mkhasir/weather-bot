@@ -1,0 +1,25 @@
+name: Sydney weather
+
+on:
+  schedule:
+    # Будни, 7:00 по Сиднею. GitHub считает время в UTC,
+    # поэтому два расписания: летнее (UTC+11) и зимнее (UTC+10).
+    # Скрипт сам выбирает нужное.
+    - cron: "55 19 * * 0-4"
+    - cron: "55 20 * * 0-4"
+  workflow_dispatch:   # кнопка "Run workflow" для ручной проверки
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send forecast
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TRIGGER_SCHEDULE: ${{ github.event.schedule }}
+        run: python weather_bot.py
